@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management API Playground</title>
+    <!-- Google Fonts: Plus Jakarta Sans for a ultra-modern, premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome for professional UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-bg-decor decor-1"></div>
+    <div class="glass-bg-decor decor-2"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header animate-fade-in">
+            <div class="logo">
+                <div class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                <div class="logo-text">
+                    <h1>StudentManagement</h1>
+                    <span class="badge">API Developer Playground</span>
+                </div>
+            </div>
+            <div class="server-status">
+                <span class="status-indicator online"></span>
+                <span class="status-text">Local Server: Active (Port 5000)</span>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Grid -->
+        <main class="dashboard-grid">
+            <!-- Sidebar with Operations -->
+            <section class="sidebar-section animate-slide-in">
+                <div class="section-title">
+                    <i class="fa-solid fa-circle-nodes"></i>
+                    <h2>API Endpoints</h2>
+                </div>
+                <div class="endpoints-list">
+                    <button class="endpoint-btn active" data-method="POST" data-endpoint="/items" onclick="selectEndpoint('POST')">
+                        <span class="method post">POST</span>
+                        <span class="path">/items</span>
+                        <span class="label">Create Student</span>
+                    </button>
+
+                    <button class="endpoint-btn" data-method="GET-ALL" data-endpoint="/items" onclick="selectEndpoint('GET-ALL')">
+                        <span class="method get">GET</span>
+                        <span class="path">/items</span>
+                        <span class="label">Get All Students</span>
+                    </button>
+
+                    <button class="endpoint-btn" data-method="GET-BY-ID" data-endpoint="/items/:id" onclick="selectEndpoint('GET-BY-ID')">
+                        <span class="method get">GET</span>
+                        <span class="path">/items/:id</span>
+                        <span class="label">Get Student by ID</span>
+                    </button>
+
+                    <button class="endpoint-btn" data-method="PUT" data-endpoint="/items/:id" onclick="selectEndpoint('PUT')">
+                        <span class="method put">PUT</span>
+                        <span class="path">/items/:id</span>
+                        <span class="label">Update Student</span>
+                    </button>
+
+                    <button class="endpoint-btn" data-method="DELETE" data-endpoint="/items/:id" onclick="selectEndpoint('DELETE')">
+                        <span class="method delete">DELETE</span>
+                        <span class="path">/items/:id</span>
+                        <span class="label">Delete Student</span>
+                    </button>
+                </div>
+
+                <div class="screenshot-guide-card">
+                    <h3><i class="fa-solid fa-camera"></i> Submission Guide</h3>
+                    <p>Trigger each of the 5 requests below, then capture a clean screenshot of the active request/response card for your Assignment 2 submission.</p>
+                </div>
+            </section>
+
+            <!-- Working Area -->
+            <section class="workspace-section animate-slide-in" style="animation-delay: 0.1s;">
+                <!-- Endpoint Details -->
+                <div class="card endpoint-details-card">
+                    <div class="endpoint-meta">
+                        <span id="active-method" class="method-badge post">POST</span>
+                        <span id="active-url" class="url-text">http://localhost:5000/items</span>
+                    </div>
+                    <p id="active-description" class="endpoint-desc">Creates a new student record in MongoDB. Make sure to specify valid details in the JSON body.</p>
+                </div>
+
+                <!-- Input Panel -->
+                <div class="card input-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-sliders"></i> Request Configuration</h3>
+                    </div>
+                    
+                    <!-- Dynamic URL Param (For ID requests) -->
+                    <div id="param-input-group" class="form-group hidden animate-fade-in">
+                        <label for="student-id-param"><i class="fa-solid fa-key"></i> Student ID (<code>:id</code> URL Parameter)</label>
+                        <input type="text" id="student-id-param" placeholder="Enter MongoDB Student ID (e.g. 64b8c...)" oninput="updateUrlPreview()">
+                    </div>
+
+                    <!-- JSON Body Input (For POST/PUT) -->
+                    <div id="body-input-group" class="form-group">
+                        <label for="json-payload"><i class="fa-solid fa-code"></i> Request Body (JSON)</label>
+                        <textarea id="json-payload" rows="8" spellcheck="false"></textarea>
+                        <div id="json-error" class="json-validation-error hidden">
+                            <i class="fa-solid fa-circle-xmark"></i> Invalid JSON format
+                        </div>
+                    </div>
+
+                    <div class="action-bar">
+                        <button id="send-request-btn" class="btn primary-btn" onclick="executeRequest()">
+                            <span>Send Request</span> <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Output Panel -->
+            <section class="output-section animate-slide-in" style="animation-delay: 0.2s;">
+                <div class="card output-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-terminal"></i> Response</h3>
+                        <div id="response-status-badge" class="status-badge hidden">
+                            <span id="status-code">200</span>
+                            <span id="status-text">OK</span>
+                        </div>
+                    </div>
+
+                    <div class="response-body-wrapper">
+                        <!-- Placeholder/Instruction -->
+                        <div id="response-placeholder" class="placeholder-content">
+                            <div class="placeholder-icon"><i class="fa-solid fa-hourglass-start"></i></div>
+                            <p>Configure the request parameters and click <strong>Send Request</strong> to see the API response.</p>
+                        </div>
+                        
+                        <!-- Actual JSON Response Block -->
+                        <pre id="response-code-block" class="hidden"><code class="language-json" id="response-json"></code></pre>
+                    </div>
+
+                    <!-- Utility actions -->
+                    <div id="response-actions" class="response-actions hidden">
+                        <button class="btn secondary-btn" onclick="copyResponse()">
+                            <i class="fa-regular fa-copy"></i> Copy Body
+                        </button>
+                        <button id="use-id-btn" class="btn secondary-btn hidden" onclick="extractAndUseId()">
+                            <i class="fa-solid fa-paste"></i> Extract ID for Parameters
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Script to handle all client interaction -->
+    <script>
+        // Preset payload configurations
+        const payloads = {
+            'POST': {
+                name: "Ali",
+                email: "ali@gmail.com",
+                age: 21,
+                department: "Computer Science"
+            },
+            'GET-ALL': null,
+            'GET-BY-ID': null,
+            'PUT': {
+                department: "Software Engineering"
+            },
+            'DELETE': null
+        };
+
+        const descriptions = {
+            'POST': 'Creates a new student record in MongoDB. All fields are required.',
+            'GET-ALL': 'Retrieves all student records currently stored in the MongoDB database.',
+            'GET-BY-ID': 'Retrieves a single student record by their unique MongoDB Object ID.',
+            'PUT': 'Updates fields on an existing student record by their unique MongoDB Object ID.',
+            'DELETE': 'Deletes an existing student record from MongoDB by their unique ID.'
+        };
+
+        let currentMethodType = 'POST';
+        let lastCreatedId = '';
+
+        // Initialize textarea with POST body
+        document.getElementById('json-payload').value = JSON.stringify(payloads['POST'], null, 4);
+
+        function selectEndpoint(type) {
+            currentMethodType = type;
+            
+            // Toggle active styling
+            document.querySelectorAll('.endpoint-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            const clickedBtn = document.querySelector(`.endpoint-btn[data-method="${type}"]`);
+            if (clickedBtn) clickedBtn.classList.add('active');
+
+            // Update details
+            const methodBadge = document.getElementById('active-method');
+            const urlText = document.getElementById('active-url');
+            const descText = document.getElementById('active-description');
+            
+            // Map methods
+            let method = 'GET';
+            if (type === 'POST') method = 'POST';
+            if (type === 'PUT') method = 'PUT';
+            if (type === 'DELETE') method = 'DELETE';
+
+            methodBadge.textContent = method;
+            methodBadge.className = `method-badge ${method.toLowerCase()}`;
+
+            descText.textContent = descriptions[type];
+
+            // Toggle param and body inputs based on endpoint type
+            const paramGroup = document.getElementById('param-input-group');
+            const bodyGroup = document.getElementById('body-input-group');
+
+            if (type === 'GET-BY-ID' || type === 'PUT' || type === 'DELETE') {
+                paramGroup.classList.remove('hidden');
+                // Auto-fill ID parameter if we have one
+                if (lastCreatedId && !document.getElementById('student-id-param').value) {
+                    document.getElementById('student-id-param').value = lastCreatedId;
+                }
+            } else {
+                paramGroup.classList.add('hidden');
+            }
+
+            if (type === 'POST' || type === 'PUT') {
+                bodyGroup.classList.remove('hidden');
+                document.getElementById('json-payload').value = JSON.stringify(payloads[type], null, 4);
+            } else {
+                bodyGroup.classList.add('hidden');
+            }
+
+            updateUrlPreview();
+        }
+
+        function updateUrlPreview() {
+            const urlText = document.getElementById('active-url');
+            const idParam = document.getElementById('student-id-param').value.trim();
+            
+            let baseUrl = 'http://localhost:5000/items';
+            
+            if (currentMethodType === 'GET-BY-ID' || currentMethodType === 'PUT' || currentMethodType === 'DELETE') {
+                urlText.innerHTML = `http://localhost:5000/items/<span class="highlight-param">${idParam || ':id'}</span>`;
+            } else {
+                urlText.textContent = baseUrl;
+            }
+        }
+
+        function validateJSON(str) {
+            try {
+                JSON.parse(str);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function executeRequest() {
+            const sendBtn = document.getElementById('send-request-btn');
+            const placeholder = document.getElementById('response-placeholder');
+            const codeBlock = document.getElementById('response-code-block');
+            const jsonOutput = document.getElementById('response-json');
+            const statusBadge = document.getElementById('response-status-badge');
+            const statusCodeSpan = document.getElementById('status-code');
+            const statusTextSpan = document.getElementById('status-text');
+            const jsonError = document.getElementById('json-error');
+            const responseActions = document.getElementById('response-actions');
+            const useIdBtn = document.getElementById('use-id-btn');
+
+            // Reset validation errors
+            jsonError.classList.add('hidden');
+
+            let body = null;
+            let method = 'GET';
+            if (currentMethodType === 'POST') method = 'POST';
+            if (currentMethodType === 'PUT') method = 'PUT';
+            if (currentMethodType === 'DELETE') method = 'DELETE';
+
+            // Get parameters
+            const idParam = document.getElementById('student-id-param').value.trim();
+            let url = '/items';
+            
+            if (currentMethodType === 'GET-BY-ID' || currentMethodType === 'PUT' || currentMethodType === 'DELETE') {
+                if (!idParam) {
+                    alert('Please provide a Student ID parameter for this operation.');
+                    return;
+                }
+                url = `/items/${idParam}`;
+            }
+
+            // Get body payload if applicable
+            if (currentMethodType === 'POST' || currentMethodType === 'PUT') {
+                const rawPayload = document.getElementById('json-payload').value;
+                if (!validateJSON(rawPayload)) {
+                    jsonError.classList.remove('hidden');
+                    return;
+                }
+                body = rawPayload;
+            }
+
+            // UI loading state
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = `Sending... <i class="fa-solid fa-spinner fa-spin"></i>`;
+            placeholder.innerHTML = `
+                <div class="placeholder-icon"><i class="fa-solid fa-spinner fa-spin"></i></div>
+                <p>Contacting server...</p>
+            `;
+            placeholder.classList.remove('hidden');
+            codeBlock.classList.add('hidden');
+            statusBadge.classList.add('hidden');
+            responseActions.classList.add('hidden');
+
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                };
+                if (body) {
+                    options.body = body;
+                }
+
+                const response = await fetch(url, options);
+                const status = response.status;
+                const statusText = response.statusText || getCustomStatusText(status);
+
+                let responseData;
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    responseData = await response.json();
+                } else {
+                    responseData = { message: await response.text() };
+                }
+
+                // Update status badge UI
+                statusCodeSpan.textContent = status;
+                statusTextSpan.textContent = statusText;
+                
+                // Clear existing status styling classes
+                statusBadge.className = 'status-badge';
+                if (status >= 200 && status < 300) {
+                    statusBadge.classList.add('status-success');
+                } else if (status >= 400 && status < 500) {
+                    statusBadge.classList.add('status-warning');
+                } else {
+                    statusBadge.classList.add('status-danger');
+                }
+                
+                statusBadge.classList.remove('hidden');
+
+                // Print code payload
+                jsonOutput.textContent = JSON.stringify(responseData, null, 4);
+                placeholder.classList.add('hidden');
+                codeBlock.classList.remove('hidden');
+                responseActions.classList.remove('hidden');
+
+                // If this was a successful POST, capture the ID so the user can easily reference it!
+                if (currentMethodType === 'POST' && status === 201 && responseData._id) {
+                    lastCreatedId = responseData._id;
+                    useIdBtn.classList.remove('hidden');
+                } else {
+                    useIdBtn.classList.add('hidden');
+                }
+
+            } catch (error) {
+                statusCodeSpan.textContent = '500';
+                statusTextSpan.textContent = 'Network Error';
+                statusBadge.className = 'status-badge status-danger';
+                statusBadge.classList.remove('hidden');
+
+                jsonOutput.textContent = JSON.stringify({
+                    message: "Failed to connect to the backend server. Make sure node server.js is running and MongoDB is connected.",
+                    error: error.message
+                }, null, 4);
+                placeholder.classList.add('hidden');
+                codeBlock.classList.remove('hidden');
+                responseActions.classList.remove('hidden');
+                useIdBtn.classList.add('hidden');
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = `<span>Send Request</span> <i class="fa-solid fa-paper-plane"></i>`;
+            }
+        }
+
+        function getCustomStatusText(code) {
+            const map = {
+                200: 'OK',
+                201: 'Created',
+                400: 'Bad Request',
+                404: 'Not Found',
+                500: 'Internal Server Error'
+            };
+            return map[code] || 'Unknown';
+        }
+
+        function copyResponse() {
+            const text = document.getElementById('response-json').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Response copied to clipboard!');
+            });
+        }
+
+        function extractAndUseId() {
+            if (lastCreatedId) {
+                document.getElementById('student-id-param').value = lastCreatedId;
+                updateUrlPreview();
+                alert(`Loaded ID "${lastCreatedId}" into parameters. Now you can click on GET, PUT, or DELETE tabs and test immediately!`);
+            }
+        }
+    </script>
+</body>
+</html>
